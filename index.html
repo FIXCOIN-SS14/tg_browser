@@ -1,26 +1,126 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ozon</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>WebDesk — браузер</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--panel2:#1d2940;--line:#2b3852;--text:#e8eefb;--muted:#9aa9c3;--accent:#7c9cff}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100vh;overflow:hidden}
+    .app{height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse at top,#172442 0,#0b1020 55%)}
+    .top{padding:10px 12px 0;background:#10182a;border-bottom:1px solid var(--line)}
+    .brandrow{display:flex;align-items:center;gap:10px;padding:2px 4px 10px}.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#83a6ff,#9a75ff);display:grid;place-items:center;color:#0b1020;font-weight:900}
+    .brand{font-weight:750;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px;margin-left:auto}
+    .tabs{display:flex;align-items:end;gap:5px;overflow-x:auto;scrollbar-width:thin}
+    .tab{height:34px;min-width:125px;max-width:220px;padding:0 10px;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;background:#172238;color:var(--muted);display:flex;align-items:center;gap:8px;cursor:pointer}
+    .tab.active{background:var(--panel);color:var(--text);border-color:var(--line)}.tabname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.x{opacity:.65;font-size:16px}.x:hover{opacity:1}.newtab{border:0;background:transparent;color:var(--muted);font-size:20px;padding:3px 10px;cursor:pointer}
+    .toolbar{display:flex;align-items:center;gap:7px;padding:10px 0}.tool{border:1px solid var(--line);background:var(--panel2);color:var(--text);height:36px;min-width:36px;border-radius:9px;cursor:pointer}.tool:hover,.go:hover{filter:brightness(1.12)}.tool:disabled{opacity:.35;cursor:not-allowed}
+    .addresswrap{display:flex;align-items:center;gap:8px;flex:1;height:38px;border:1px solid var(--line);border-radius:11px;background:#0d1526;padding:0 12px}.lock{color:#7ed6aa}.address{width:100%;border:0;outline:0;background:transparent;color:var(--text);font:inherit}.go{height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--accent);color:#091126;font-weight:750;cursor:pointer}
+    .main{flex:1;min-height:0;position:relative;background:#fff}.frame{width:100%;height:100%;border:0;background:#fff;display:none}.frame.active{display:block}
+    .welcome{height:100%;overflow:auto;background:linear-gradient(135deg,#101a2e,#0b1020);display:grid;place-items:center;padding:24px}.welcome-inner{width:min(720px,100%);text-align:center}.globe{font-size:48px;margin-bottom:12px}.welcome h1{font-size:clamp(25px,5vw,40px);margin:0 0 8px}.welcome p{color:var(--muted);margin:0 auto 24px;max-width:560px}.search{display:flex;gap:8px;background:#111c31;border:1px solid var(--line);padding:8px;border-radius:14px;max-width:620px;margin:auto}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);padding:0 10px;font:inherit}.search button{border:0;border-radius:9px;background:var(--accent);padding:10px 16px;font-weight:750;color:#091126;cursor:pointer}
+    .quick{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:22px}.quick button{background:#17243a;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 13px;cursor:pointer}
+    .notice{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(780px,calc(100% - 28px));background:#18243a;border:1px solid #435477;border-radius:12px;padding:12px 15px;box-shadow:0 12px 40px #0008;color:var(--text);display:none}.notice.show{display:block}.notice strong{color:#ffd58b}.notice button{float:right;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:17px}
+    .status{height:25px;padding:4px 12px;background:#10182a;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between}
+    @media(max-width:600px){.sub{display:none}.tab{min-width:105px}.toolbar{gap:5px}.tool{min-width:32px}.go{padding:0 11px}.brandrow{padding-bottom:7px}}
+  </style>
 </head>
 <body>
-    <button id="openBtn" style="padding: 20px; font-size: 18px;">Открыть Ozon</button>
-
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
-
-        document.getElementById('openBtn').addEventListener('click', () => {
-            // Параметр try_browser: false просит Telegram открыть ссылку в текущем WebView
-            tg.openLink('https://www.google.com', { 
-                try_instant_view: false, 
-                try_browser: false 
-            });
-        });
-    </script>
+<div class="app">
+  <header class="top">
+    <div class="brandrow"><div class="logo">W</div><div class="brand">WebDesk</div><div class="sub">браузер внутри GitHub Pages</div></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <button class="tool" id="back" title="Назад" aria-label="Назад">←</button>
+      <button class="tool" id="forward" title="Вперёд" aria-label="Вперёд">→</button>
+      <button class="tool" id="reload" title="Обновить" aria-label="Обновить">↻</button>
+      <button class="tool" id="home" title="Домой" aria-label="Домой">⌂</button>
+      <div class="addresswrap"><span class="lock">◎</span><input class="address" id="address" placeholder="Введите адрес или поисковый запрос" autocomplete="off" spellcheck="false"></div>
+      <button class="go" id="go">Перейти</button>
+      <button class="tool" id="external" title="Открыть в новой вкладке" aria-label="Открыть снаружи">↗</button>
+    </div>
+  </header>
+  <main class="main" id="main">
+    <div class="welcome" id="welcome">
+      <div class="welcome-inner">
+        <div class="globe">🌐</div><h1>Ваше окно в интернет</h1>
+        <p>Введите адрес сайта или поисковый запрос. Некоторые сайты запрещают отображение внутри других страниц — для них используйте кнопку ↗.</p>
+        <form class="search" id="welcomeForm"><input id="welcomeInput" placeholder="Например, wikipedia.org или погода в Стокгольме"><button>Открыть</button></form>
+        <div class="quick">
+          <button data-url="https://www.wikipedia.org">Wikipedia</button><button data-url="https://www.google.com">Google</button><button data-url="https://www.youtube.com">YouTube</button><button data-url="https://github.com">GitHub</button>
+        </div>
+      </div>
+    </div>
+    <div class="notice" id="notice"><button id="closeNotice" aria-label="Закрыть">×</button><strong>Сайт не разрешает встраивание.</strong><br>Это ограничение безопасности самого сайта (например, X-Frame-Options или CSP). Откройте его отдельно кнопкой ↗. GitHub Pages не может обойти это ограничение.</div>
+  </main>
+  <footer class="status"><span id="statusText">Готово</span><span>WebDesk · локальные вкладки</span></footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const tabsEl=$('tabs'), main=$('main'), address=$('address'), notice=$('notice');
+  let tabs=[], activeId=null, seq=0;
+  function normalize(value){
+    let v=value.trim(); if(!v) return '';
+    if(!/\s/.test(v) && (/^(https?:\/\/)/i.test(v) || /^[\w.-]+\.[a-z]{2,}([/:?#]|$)/i.test(v))) {
+      if(!/^https?:\/\//i.test(v)) v='https://'+v;
+      return v;
+    }
+    return 'https://www.google.com/search?q='+encodeURIComponent(v);
+  }
+  function current(){return tabs.find(t=>t.id===activeId)}
+  function render(){
+    tabsEl.innerHTML='';
+    tabs.forEach(t=>{
+      const b=document.createElement('button'); b.className='tab'+(t.id===activeId?' active':'');
+      b.innerHTML='<span>◉</span><span class="tabname"></span><span class="x" title="Закрыть">×</span>';
+      b.querySelector('.tabname').textContent=t.title;
+      b.addEventListener('click',e=>{if(e.target.classList.contains('x')) closeTab(t.id); else activate(t.id)});
+      tabsEl.appendChild(b);
+    });
+    const plus=document.createElement('button'); plus.className='newtab'; plus.textContent='+'; plus.title='Новая вкладка'; plus.onclick=()=>newTab(); tabsEl.appendChild(plus);
+    const t=current(); address.value=t?.url||''; $('back').disabled=!t||t.index<=0; $('forward').disabled=!t||t.index>=t.history.length-1;
+    $('statusText').textContent=t?.url||'Новая вкладка';
+    document.querySelectorAll('.frame').forEach(f=>f.classList.toggle('active',f.dataset.id===activeId));
+    $('welcome').style.display=t&&t.url?'none':'grid';
+  }
+  function newTab(url=''){
+    const id='tab-'+(++seq), frame=document.createElement('iframe'); frame.className='frame'; frame.dataset.id=id; frame.title='Веб-страница'; frame.referrerPolicy='no-referrer';
+    // No sandbox: sandboxing can break many ordinary websites. Same-origin access remains restricted by browser policy.
+    main.insertBefore(frame,notice);
+    tabs.push({id,title:'Новая вкладка',url:'',history:[],index:-1,frame}); activeId=id;
+    if(url) navigate(url); else render();
+  }
+  function activate(id){activeId=id;render()}
+  function closeTab(id){
+    const i=tabs.findIndex(t=>t.id===id); if(i<0)return;
+    tabs[i].frame.remove(); tabs.splice(i,1);
+    if(!tabs.length)newTab(); else {activeId=tabs[Math.max(0,i-1)].id;render()}
+  }
+  function navigate(raw,replace=false){
+    const url=normalize(raw); if(!url)return;
+    const t=current(); if(!t)return;
+    if(replace&&t.index>=0)t.history[t.index]=url;
+    else {t.history=t.history.slice(0,t.index+1);t.history.push(url);t.index++}
+    t.url=url;t.title=new URL(url).hostname;
+    t.frame.src=url; notice.classList.remove('show'); render();
+    $('statusText').textContent='Загружается: '+url;
+  }
+  $('go').onclick=()=>navigate(address.value);
+  address.addEventListener('keydown',e=>{if(e.key==='Enter')navigate(address.value)});
+  $('welcomeForm').addEventListener('submit',e=>{e.preventDefault();navigate($('welcomeInput').value)});
+  document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>navigate(b.dataset.url));
+  $('back').onclick=()=>{const t=current();if(t&&t.index>0){t.index--;t.url=t.history[t.index];t.frame.src=t.url;render()}};
+  $('forward').onclick=()=>{const t=current();if(t&&t.index<t.history.length-1){t.index++;t.url=t.history[t.index];t.frame.src=t.url;render()}};
+  $('reload').onclick=()=>{const t=current();if(t&&t.url)t.frame.src=t.url};
+  $('home').onclick=()=>{const t=current();if(t){t.url='';t.title='Новая вкладка';t.frame.src='about:blank';render()}};
+  $('external').onclick=()=>{const t=current();if(t&&t.url)window.open(t.url,'_blank','noopener,noreferrer')};
+  $('closeNotice').onclick=()=>notice.classList.remove('show');
+  // Browsers intentionally do not expose iframe navigation failures to the parent page.
+  // Provide a manual explanation rather than pretending all sites can be detected.
+  window.addEventListener('message',()=>{});
+  newTab();
+})();
+</script>
 </body>
 </html>
